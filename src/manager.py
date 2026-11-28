@@ -11,8 +11,8 @@ class Manager:
         self.transfers = []
         self.bills = []
 
-        self.min_transfer_amount = float("-inf")
-        self.max_transfer_amount = float("inf")
+        self.min_transfer_amount = None
+        self.max_transfer_amount = None
 
         self.load_data()
 
@@ -30,11 +30,15 @@ class Manager:
         self.min_transfer_amount = min_amount
         self.max_transfer_amount = max_amount
 
+        
     def validate_transfer_amounts(self) -> List[Transfer]:
+        if self.min_transfer_amount is None or self.max_transfer_amount is None:
+            raise ValueError("Transfer limits must be set before validation")
         return [
             transfer for transfer in self.transfers
             if transfer.amount_pln < self.min_transfer_amount or transfer.amount_pln > self.max_transfer_amount
         ]
+
 
     def check_tenants_apartment_keys(self) -> bool:
         for tenant in self.tenants.values():
