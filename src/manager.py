@@ -1,5 +1,5 @@
 from src.models import Apartment, Bill, Parameters, Tenant, TenantSettlement, Transfer, ApartmentSettlement
-from typing import List, Tuple
+from typing import List
 
 
 class Manager:
@@ -11,6 +11,9 @@ class Manager:
         self.transfers = []
         self.bills = []
 
+        self.min_transfer_amount = None
+        self.max_transfer_amount = None
+
         self.load_data()
 
     def load_data(self):
@@ -20,6 +23,22 @@ class Manager:
         self.transfers = Transfer.from_json_file(
             self.parameters.transfers_json_path)
         self.bills = Bill.from_json_file(self.parameters.bills_json_path)
+
+    def set_transfer_limits(self, min_amount: float, max_amount: float) -> None:
+        if min_amount > max_amount:
+            raise ValueError("min_amount cannot be greater than max_amount")
+        self.min_transfer_amount = min_amount
+        self.max_transfer_amount = max_amount
+
+        
+    def validate_transfer_amounts(self) -> List[Transfer]:
+        if self.min_transfer_amount is None or self.max_transfer_amount is None:
+            raise ValueError("Transfer limits must be set before validation")
+        return [
+            transfer for transfer in self.transfers
+            if transfer.amount_pln < self.min_transfer_amount or transfer.amount_pln > self.max_transfer_amount
+        ]
+
 
     def check_tenants_apartment_keys(self) -> bool:
         for tenant in self.tenants.values():
